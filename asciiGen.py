@@ -1,6 +1,7 @@
 
 from PIL import Image, ImageDraw, ImageFont
 import math
+
 #chars = """$@B%8&WM#*oahkbdpqwmZO0QLCJUYXzcvunxrjft/\|()1{}[]?-_+~<>i!lI;:,"^'. `"""[::-1]
 #chars = "#Wo-. "[::-1]
 chars = "@%#*+=-:. "[::-1]
@@ -20,6 +21,22 @@ oneCharHeight = bbox[3] - bbox[1]
 
 def getChar(inputInt):
     return charArray[math.floor(inputInt * interval)]
+
+families = [" .", ":-", "=+*", "#%@"]
+
+scaleFactor = 0.5
+
+# Load font and measure character dimensions
+fnt = ImageFont.truetype('/System/Library/Fonts/Menlo.ttc', 12)
+
+oneCharWidth = int(fnt.getlength("A"))
+bbox = fnt.getbbox("A")
+oneCharHeight = bbox[3] - bbox[1]
+
+def getChar(h, i, j, frame):
+    family = families[h * len(families) // 256]
+    offset = (i * 3 + j * 7) % len(family)
+    return family[(frame + offset) % len(family)]
 
 #text_file = open("Output.txt", "w")
 
@@ -95,7 +112,8 @@ def render_frame(frame):
         for j in range(width):
             r, g, b, h = cells[i][j]
             d.text((j * oneCharWidth, i * oneCharHeight),
-                   getChar(h), font=fnt, fill=(r, g, b))
+                   getChar(h, i, j, frame), font=fnt, fill=(r, g, b))
     return img
 
-render_frame(0).save('output.png')
+render_frame(0).save('frame0.png')
+render_frame(1).save('frame1.png')
