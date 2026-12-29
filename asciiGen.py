@@ -24,7 +24,7 @@ def getChar(inputInt):
 
 families = [" .", ":-", "=+*", "#%@"]
 
-scaleFactor = 0.5
+scaleFactor = 0.6
 
 # Load font and measure character dimensions
 fnt = ImageFont.truetype('/System/Library/Fonts/Menlo.ttc', 12)
@@ -40,7 +40,7 @@ def getChar(h, i, j, frame):
 
 #text_file = open("Output.txt", "w")
 
-im = Image.open("Lillies.jpeg").convert("RGB")
+im = Image.open("ny.jpeg").convert("RGB")
 
 width, height = im.size
 
@@ -59,11 +59,11 @@ for i in range(height):
     row = []
     for j in range(width):
         r, g, b = pix[j, i]
-        h = min(255, int((r + g + b) / 3 * 1.5))
+        h = int(255 * (((r + g + b) / 3) / 255) ** 0.15)
         row.append((r, g, b, h))
     cells.append(row)
 
-print(cells[0][0])
+#print(cells[0][0])
 
 #old code>>
 # Create output image
@@ -115,5 +115,7 @@ def render_frame(frame):
                    getChar(h, i, j, frame), font=fnt, fill=(r, g, b))
     return img
 
-render_frame(0).save('frame0.png')
-render_frame(1).save('frame1.png')
+frames = [render_frame(f) for f in range(12)]
+
+frames[0].save('output.gif', save_all=True, append_images=frames[1:],
+               duration=150, loop=0)
