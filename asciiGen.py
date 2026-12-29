@@ -21,7 +21,7 @@ oneCharHeight = bbox[3] - bbox[1]
 def getChar(inputInt):
     return charArray[math.floor(inputInt * interval)]
 
-text_file = open("Output.txt", "w")
+#text_file = open("Output.txt", "w")
 
 im = Image.open("Lillies.jpeg").convert("RGB")
 
@@ -37,41 +37,65 @@ im = im.resize(
 width, height = im.size
 pix = im.load()
 
+cells = []
+for i in range(height):
+    row = []
+    for j in range(width):
+        r, g, b = pix[j, i]
+        h = min(255, int((r + g + b) / 3 * 1.5))
+        row.append((r, g, b, h))
+    cells.append(row)
+
+print(cells[0][0])
+
+#old code>>
 # Create output image
-outputImage = Image.new(
-    'RGB',
-    (oneCharWidth * width, oneCharHeight * height),
-    color=(0, 0, 0)
-)
+# outputImage = Image.new(
+#     'RGB',
+#     (oneCharWidth * width, oneCharHeight * height),
+#     color=(0, 0, 0)
+# )
 
 # Create drawing object
-d = ImageDraw.Draw(outputImage)
+#d = ImageDraw.Draw(outputImage)
 
-print(width, height)
+# print(width, height)
 
-for i in range(height):
-    for j in range(width):
+# for i in range(height):
+#     for j in range(width):
 
-        r, g, b = pix[j, i]
+#         r, g, b = pix[j, i]
 
-        h = int(r / 3 + g / 3 + b / 3)
-        h = min(255, int(h * 1.5))
+#         h = int(r / 3 + g / 3 + b / 3)
+#         h = min(255, int(h * 1.5))
 
-        pix[j, i] = (h, h, h)
+#         pix[j, i] = (h, h, h)
 
-        char = getChar(h)
+#         char = getChar(h)
 
-        text_file.write(char)
+#         text_file.write(char)
 
-        d.text(
-            (j * oneCharWidth, i * oneCharHeight),
-            char,
-            font=fnt,
-            fill=(r, g, b)
-        )
+#         d.text(
+#             (j * oneCharWidth, i * oneCharHeight),
+#             char,
+#             font=fnt,
+#             fill=(r, g, b)
+#         )
 
-    text_file.write('\n')
+#     text_file.write('\n')
 
-text_file.close()
+# #text_file.close()
 
-outputImage.save('output.png')
+# outputImage.save('output.png')
+
+def render_frame(frame):
+    img = Image.new('RGB', (oneCharWidth * width, oneCharHeight * height), (0, 0, 0))
+    d = ImageDraw.Draw(img)
+    for i in range(height):
+        for j in range(width):
+            r, g, b, h = cells[i][j]
+            d.text((j * oneCharWidth, i * oneCharHeight),
+                   getChar(h), font=fnt, fill=(r, g, b))
+    return img
+
+render_frame(0).save('output.png')
